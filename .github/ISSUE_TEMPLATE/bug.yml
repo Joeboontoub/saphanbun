@@ -1,0 +1,40 @@
+name: แจ้งปัญหา / Bug report
+description: แอปทำงานผิด / Something in the app is broken
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **ห้ามใส่ข้อมูลผู้บริจาคจริง** (ชื่อ เบอร์โทร อีเมล เลขบัญชี) และห้ามใส่กุญแจบุญ
+        ⚠️ **Never include real donor data** (names, phone numbers, emails, account numbers) or a merit key.
+  - type: input
+    id: device
+    attributes:
+      label: มือถือและเวอร์ชัน Android หรือเบราว์เซอร์ / Phone and Android version, or browser
+      placeholder: OPPO A78, Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: ส่วนไหน / Area
+      options:
+        - ร่วมบุญ / Donating
+        - โหวต / Voting
+        - กุญแจบุญและข้อมูลของฉัน / Merit key and my details
+        - ขอเงินคืน / Refunds
+        - แจ้งเตือนและเสียง / Notifications and sound
+        - งานของมูลนิธิ / Foundation staff pages
+        - อื่น ๆ / Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: เกิดอะไรขึ้น และควรเป็นอย่างไร / What happened, and what should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: ทำอย่างไรจึงเกิด / Steps to reproduce
