@@ -1,0 +1,55 @@
+# Runs on every pull request and on main. It checks the bilingual docs, runs the rule tests, builds
+# the web app, verifies the Gradle wrapper and builds a debug APK. The signed release is a separate,
+# manual workflow (android.yml).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege: this workflow only needs to read the code. It has no secrets and deploys nothing.
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Actions are pinned to a full commit SHA (not a tag) so a moved or hijacked tag
+      # cannot change what runs. Dependabot keeps the SHAs up to date.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check:docs
+      - run: npm test # voting, money, refund and permission rules
+      - run: npm run build # type check + web app
+
+      # gradle-wrapper.jar is a binary that runs on every build. A pull request could swap it for a
+      # malicious one, so compare it with Gradle's official checksum before running anything.
+      - name: Verify Gradle wrapper
+        run: bash scripts/check-gradle-wrapper.sh
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build a debug APK
+        run: |
+          npm run build:android
+          cd android
+          bash gradlew --no-daemon assembleDebug

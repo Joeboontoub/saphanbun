@@ -1,0 +1,32 @@
+# Weekly update pull requests for the npm packages and for the GitHub Actions used in CI.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Capacitor packages only work together on the same major version.
+      capacitor:
+        patterns: ["@capacitor/*"]
+        update-types: [minor, patch]
+      # One PR for all other minor/patch updates instead of one PR per library.
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # A new Capacitor major also changes the android/ project; upgrade it by hand.
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
+      # Keep the Node.js types on the Node.js major in use (24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore

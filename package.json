@@ -4,6 +4,7 @@
   "description": "แอปบริจาคโปร่งใส ผู้บริจาคโหวตก่อนใช้เงิน (ต้นแบบ ไม่รับเงินจริง)",
   "scripts": {
     "dev": "vite",
+    "check:docs": "node scripts/check-bilingual.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
