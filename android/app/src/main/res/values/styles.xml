@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="water">#0B1F3A</color>
+    <color name="mist">#F4F7FA</color>
+
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/water</item>
+        <item name="colorPrimaryDark">@color/water</item>
+        <item name="colorAccent">@color/water</item>
+    </style>
+
+    <!-- แอปมีเฉพาะโหมดสว่าง จึงไม่ตามโหมดมืดของเครื่อง -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/mist</item>
+    </style>
+
+    <!-- หน้าจอตอนกำลังเปิดแอป -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/water</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_bridge</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>
