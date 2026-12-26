@@ -1,5 +1,5 @@
 import { App } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 /** true เฉพาะตอนเปิดเป็นแอปที่ติดตั้งในมือถือ เปิดในเว็บจะเป็น false */
@@ -23,6 +23,13 @@ export function startDevice(open: (path: string) => void): () => void {
     sound: 'ship_bell.wav',
     vibration: true,
   });
+  // หัวแอปเป็นสีเข้ม ไอคอนแถบบนจึงต้องสว่าง ส่วนแถบล่างขึ้นกับว่าหน้าเว็บวาดถึงขอบจอหรือไม่
+  void SystemBars.setStyle({ style: SystemBarsStyle.Dark, bar: SystemBarType.StatusBar });
+  setTimeout(() => {
+    const notice = document.querySelector('.notice');
+    const toEdge = !!notice && parseFloat(getComputedStyle(notice).paddingTop) > 6;
+    void SystemBars.setStyle({ style: toEdge ? SystemBarsStyle.Light : SystemBarsStyle.Dark, bar: SystemBarType.NavigationBar });
+  }, 800);
   const listeners = [
     App.addListener('backButton', ({ canGoBack }) => (canGoBack ? window.history.back() : void App.minimizeApp())),
     LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) =>

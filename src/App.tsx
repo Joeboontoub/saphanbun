@@ -3,14 +3,16 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { DeviceLink } from './components/Device';
 import { APP_NOTICE } from './config';
 import { AlertsPage } from './pages/AlertsPage';
+import { DemoPage } from './pages/DemoPage';
 import { DonatePage } from './pages/DonatePage';
 import { EvidencePage } from './pages/EvidencePage';
 import { HelpPage } from './pages/HelpPage';
 import { HomePage } from './pages/HomePage';
-import { LoginPage } from './pages/LoginPage';
 import { MePage } from './pages/MePage';
+import { OpenPage } from './pages/OpenPage';
 import { MinePage } from './pages/MinePage';
 import { ProjectPage } from './pages/ProjectPage';
+import { RefundPage } from './pages/RefundPage';
 import { TeamPage } from './pages/TeamPage';
 import { VotePage } from './pages/VotePage';
 
@@ -27,7 +29,9 @@ export function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/help" element={<HelpPage />} />
-        <Route path="/login" element={<LoginPage />} />
+        <Route path="/open" element={<OpenPage />} />
+        <Route path="/demo" element={<DemoPage />} />
+        <Route path="/refund/:id" element={<RefundPage />} />
         <Route path="/team" element={<TeamPage />} />
         <Route path="/me" element={<MePage />} />
         <Route path="/mine" element={<MinePage />} />

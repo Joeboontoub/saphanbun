@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import { tasksFor, unread } from '../state/select';
+import { refundsFor, tasksFor, unread } from '../state/select';
 import { useStore } from '../state/store';
 import { Icon, type IconName } from './Icon';
 
@@ -28,7 +28,7 @@ export function TabBar() {
   const { state, me } = useStore();
   const team = me !== null && me.role !== 'donor';
   const tabs = team ? TABS.map((t) => (t.to === '/mine' ? TEAM : t)) : TABS;
-  const count: Record<string, number> = { '/alerts': unread(state, me), '/team': tasksFor(state, me).length };
+  const count: Record<string, number> = { '/alerts': unread(state, me), '/team': tasksFor(state, me).length + refundsFor(state, me).length };
   return (
     <nav className="tabbar" aria-label="เมนูหลัก">
       {tabs.map((t) => (

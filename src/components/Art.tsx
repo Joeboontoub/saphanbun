@@ -24,9 +24,48 @@ const Island = () => (
 );
 
 const Boat = () => (
-  <svg role="img" aria-label="ภาพวาดเรือประมงเล็ก" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" viewBox="-43 4 170 80"><rect x="-43" width="170" height="84" fill="#BFD6E6"></rect><circle cx="64" cy="20" r="9" fill="#F0D48D"></circle><rect x="-43" y="52" width="170" height="32" fill="#16365F"></rect><path d="M12 44h60l-9 18H21z" fill="#A6472F"></path><path d="M14 48h56" stroke="#FFFFFF" strokeWidth="3"></path><path d="M32 28h20v16H32z" fill="#FFFFFF"></path><path d="M42 32v8M38 36h8" stroke="#A6472F" strokeWidth="3"></path><path d="M-56 66c10-5 18 5 28 0s18 5 28 0s18 5 28 0s18 5 28 0s18 5 28 0s18 5 28 0s18 5 28 0v18H-56z" fill="#0F2A4C"></path></svg>
+  <svg role="img" aria-label="ภาพวาดเรือประมงเล็กกับกล่องปฐมพยาบาล" width="100%" height="100%" viewBox="0 0 390 230" preserveAspectRatio="xMidYMid slice" style={{ display: 'block' }}>
+    <rect width="390" height="230" fill="#F3DDB0" /><circle cx="292" cy="96" r="34" fill="#E9B862" />
+    <path d="M0 128c30-20 66-24 96-10 26-20 70-20 98 10z" fill="#7F9DB5" /><path d="M250 128c26-18 60-18 86-4 20-10 40-8 54 4z" fill="#9BB4C6" />
+    <path d="M318 44q9-9 17 0q8-9 17 0M286 62q7-7 13 0q6-7 13 0" stroke="#16365F" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <rect y="126" width="390" height="104" fill="#1F4A78" />
+    <path d="M262 136h60M248 146h88M272 156h40" stroke="#E9B862" strokeWidth="3" strokeLinecap="round" />
+    <path d="M196 56v52M196 60l44 40h-44" stroke="#0B1F3A" strokeWidth="4" fill="#FFFFFF" strokeLinejoin="round" />
+    <rect x="128" y="86" width="56" height="42" rx="4" fill="#FFFFFF" /><path d="M120 86h72l-8-10h-56z" fill="#16365F" />
+    <rect x="138" y="96" width="14" height="13" rx="2" fill="#8FB2CB" /><rect x="160" y="96" width="14" height="13" rx="2" fill="#8FB2CB" />
+    <rect x="206" y="104" width="34" height="24" rx="4" fill="#FFFFFF" stroke="#A6472F" strokeWidth="2.5" /><path d="M223 109v14M216 116h14" stroke="#A6472F" strokeWidth="4.5" />
+    <path d="M78 124h216c-6 26-22 46-46 50H124c-26-6-40-26-46-50z" fill="#A6472F" /><path d="M78 124h216l-4 13H82z" fill="#FFFFFF" /><path d="M98 154h170" stroke="#8A3722" strokeWidth="4" />
+    <path d="M0 172c22-9 43 9 65 0s43 9 65 0 43 9 65 0 43 9 65 0 43 9 65 0 43 9 65 0v58H0z" fill="#16365F" />
+    <path d="M0 196c22-9 43 9 65 0s43 9 65 0 43 9 65 0 43 9 65 0 43 9 65 0 43 9 65 0v34H0z" fill="#0F2A4C" />
+  </svg>
 );
 
 const Pavilion = () => (
-  <svg role="img" aria-label="ภาพวาดศาลาริมทะเล" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" viewBox="-43 4 170 80"><rect x="-43" width="170" height="84" fill="#CFE3DD"></rect><path d="M10 38l32-22 32 22z" fill="#A6472F"></path><path d="M20 38v26M64 38v26M42 38v26" stroke="#6B4A2B" strokeWidth="5"></path><path d="M12 60h60" stroke="#6B4A2B" strokeWidth="6"></path><path d="M-56 68c10-5 18 5 28 0s18 5 28 0s18 5 28 0s18 5 28 0s18 5 28 0s18 5 28 0s18 5 28 0v16H-56z" fill="#16365F"></path></svg>
+  <svg role="img" aria-label="ภาพวาดศาลาริมทะเล" width="100%" height="100%" viewBox="0 0 390 230" preserveAspectRatio="xMidYMid slice" style={{ display: 'block' }}>
+    <rect width="390" height="230" fill="#CFE3DD" /><circle cx="338" cy="44" r="24" fill="#F0D48D" />
+    <path transform="translate(-6 44)" d="M250 50h58a12 12 0 0 0-12-12 18 18 0 0 0-33-3 12 12 0 0 0-13 15z" fill="#F4FAF8" />
+    <path d="M0 132c40-22 84-22 122-4 38-20 78-20 110 0 40-18 100-20 158 4z" fill="#8DB8AB" />
+    <rect y="130" width="390" height="100" fill="#1F4A78" />
+    <path d="M0 178h390v52H0z" fill="#E6D3A3" /><path d="M0 178c40-10 90 6 140-2s110 8 160 0 60-4 90 0v10H0z" fill="#D8C08A" />
+    <path d="M140 92v84M178 92v84M216 92v84M254 92v84" stroke="#6B4A2B" strokeWidth="8" />
+    <path d="M122 170h150v12H122z" fill="#8A6239" /><path d="M140 144h38M216 144h38" stroke="#6B4A2B" strokeWidth="6" />
+    <path d="M108 96l89-46 89 46z" fill="#A6472F" /><path d="M146 66l51-28 51 28z" fill="#C2583B" /><path d="M197 38V24" stroke="#0B1F3A" strokeWidth="3" /><circle cx="197" cy="22" r="4" fill="#D9B45B" />
+    <path d="M178 182l-10 18h58l-10-18z" fill="#8A6239" />
+    <path d="M332 188c4-32 2-52-8-70" stroke="#6B4A2B" strokeWidth="7" fill="none" strokeLinecap="round" />
+    <path d="M324 118c-20-14-38-8-46 8 18-6 30-4 46-8zM324 118c-8-20 4-34 20-36-4 14-10 24-20 36zM324 118c18-12 36-6 42 10-16-4-28-4-42-10z" fill="#2B6355" />
+  </svg>
+);
+
+/** ฉากหัวแอป: สะพานทองเหลืองเหนือทะเลยามค่ำ */
+export const Scene = () => (
+  <svg aria-hidden="true" className="scene" viewBox="0 0 390 150" preserveAspectRatio="xMidYMax slice">
+    <circle cx="318" cy="38" r="20" fill="#F0D48D" />
+    <path d="M0 96c46-22 96-20 138-2 44-20 96-20 132 0 38-14 80-14 120 2v54H0z" fill="#16365F" />
+    <g fill="none" stroke="#D9B45B" strokeLinecap="round">
+      <path d="M-10 104h410" strokeWidth="5" /><path d="M24 104C84 14 306 14 366 104" strokeWidth="5" />
+      <path d="M72 104V63M114 104V44M156 104V35M195 104V33M234 104V35M276 104V44M318 104V63" strokeWidth="2.5" />
+    </g>
+    <path d="M0 122c22-8 43 8 65 0s43 8 65 0 43 8 65 0 43 8 65 0 43 8 65 0 43 8 65 0v28H0z" fill="#1F4A78" />
+    <path d="M0 136c22-8 43 8 65 0s43 8 65 0 43 8 65 0 43 8 65 0 43 8 65 0 43 8 65 0v14H0z" fill="#2A5A8C" />
+  </svg>
 );

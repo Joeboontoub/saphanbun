@@ -1,6 +1,6 @@
 import { isActive } from '../domain/flow';
 import { totals } from '../domain/ledger';
-import type { Notice, ProjectId, SpendRequest, User } from '../domain/types';
+import type { Notice, ProjectId, Refund, SpendRequest, User } from '../domain/types';
 import { isVotingOpen } from '../domain/vote';
 import type { AppState } from './store';
 
@@ -23,6 +23,10 @@ export const tasksFor = (s: AppState, me: User | null): SpendRequest[] =>
     : me?.role === 'auditor' ? r.status === 'checking'
     : false,
   );
+
+/** คำขอคืนเงินที่รอบทบาทนี้ทำ */
+export const refundsFor = (s: AppState, me: User | null): Refund[] =>
+  s.refunds.filter((x) => (me?.role === 'board' ? x.status === 'approving' && !x.approvals.includes(me.uid) : me?.role === 'staff' ? x.status === 'paying' : false));
 
 /** ผู้ร่วมบุญเห็นเรื่องของงานบุญที่ตัวเองช่วย คนของมูลนิธิเห็นทุกงาน */
 export const noticesFor = (s: AppState, me: User | null): Notice[] =>

@@ -1,13 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { demoAuth } from '../auth/demo';
-import type { AuthPort, Session } from '../auth/port';
+import { deviceAuth } from '../auth/device';
 import * as flow from '../domain/flow';
 import { GENESIS, seal, sealAll } from '../domain/ledger';
 import type { SealedEntry, Uid, User } from '../domain/types';
 import { tally } from '../domain/vote';
 import { seed } from './seed';
 
-const KEY = 'saphanbun:v2';
+const KEY = 'saphanbun:v3';
 
 export interface AppState extends flow.World {
   book: SealedEntry[];
@@ -19,9 +18,11 @@ type Command = (w: flow.World, uid: Uid | null, now: Date) => flow.World;
 
 export interface Store {
   state: AppState;
-  auth: AuthPort;
-  session: Session | null;
+  /** เจ้าของเครื่องตอนนี้ null คือยังไม่เคยทำบุญในเครื่องนี้ */
   me: User | null;
+  /** เปิดบุญของคนนี้ในเครื่อง ผู้เรียกต้องตรวจกุญแจก่อน */
+  open(uid: Uid): void;
+  close(): void;
   /** สั่งงานในนามของคนที่ล็อกอินอยู่ ถ้าผิดกติกาจะโยนข้อผิดพลาดพร้อมข้อความภาษาไทย */
   run(command: Command): Promise<void>;
   markRead(): void;
@@ -53,21 +54,13 @@ function save(s: AppState): void {
   }
 }
 
-async function makeAuth(): Promise<AuthPort> {
-  if (import.meta.env.MODE !== 'single' && import.meta.env.VITE_FIREBASE_API_KEY) {
-    return (await import('../auth/firebase')).firebaseAuth(import.meta.env);
-  }
-  return demoAuth();
-}
-
 const Ctx = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState | null>(null);
-  const [auth, setAuth] = useState<AuthPort | null>(null);
-  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [auth] = useState(deviceAuth);
+  const [uid, setUid] = useState(auth.current);
   const live = useRef<AppState | null>(null);
-  const who = useRef<Session | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const commit = (s: AppState) => {
@@ -78,20 +71,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let on = true;
-    let stop = () => {};
     void (async () => {
-      const [data, port] = await Promise.all([load() ?? fresh(), makeAuth()]);
-      if (!on) return;
-      commit({ ...data, ...flow.settle(data, new Date()), book: data.book });
-      setAuth(port);
-      stop = port.watch((s) => {
-        who.current = s;
-        setSession(s);
-      });
+      const data = load() ?? (await fresh());
+      if (on) commit({ ...data, ...flow.settle(data, new Date()), book: data.book });
     })();
     return () => {
       on = false;
-      stop();
     };
   }, []);
 
@@ -101,7 +86,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const job = queue.current.then(async () => {
         const now = new Date();
         const before = live.current!;
-        const next = command(flow.settle(before, now), who.current?.uid ?? null, now);
+        const next = command(flow.settle(before, now), auth.current(), now);
         const book = [...before.book];
         for (const e of next.book.slice(book.length)) book.push(await seal(e, book.at(-1)?.hash ?? GENESIS));
         commit({ ...next, book, readAt: live.current!.readAt });
@@ -113,8 +98,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       run((w, _uid, now) => flow.settle({ ...w, requests: w.requests.map((r) => (r.id === id && r.status === 'voting' ? { ...r, ...f(r, now) } : r)) }, now));
     return {
       run,
+      open(next: Uid) {
+        auth.open(next);
+        setUid(next);
+      },
+      close() {
+        auth.close();
+        setUid(null);
+      },
       markRead() {
-        const uid = who.current?.uid;
+        const uid = auth.current();
         if (uid) commit({ ...live.current!, readAt: { ...live.current!.readAt, [uid]: new Date().toISOString() } });
       },
       async reset() {
@@ -128,11 +121,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         endVote: (id: string) => edit(id, (_r, now) => ({ closesAt: now.toISOString() })),
       },
     };
-  }, []);
+  }, [auth]);
 
-  if (!state || !auth || session === undefined) return <div className="app loading" role="status">กำลังเปิดแอป</div>;
-  const me = state.users.find((u) => u.uid === session?.uid) ?? null;
-  return <Ctx.Provider value={{ state, auth, session, me, ...actions }}>{children}</Ctx.Provider>;
+  if (!state) return <div className="app loading" role="status">กำลังเปิดแอป</div>;
+  const me = state.users.find((u) => u.uid === uid) ?? null;
+  return <Ctx.Provider value={{ state, me, ...actions }}>{children}</Ctx.Provider>;
 }
 
 export function useStore(): Store {

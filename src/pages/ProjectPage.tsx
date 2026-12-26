@@ -4,7 +4,8 @@ import { NotFound } from '../App';
 import { Art } from '../components/Art';
 import { Icon } from '../components/Icon';
 import { TabBar, TopBar } from '../components/Layout';
-import { Row, Section } from '../components/Section';
+import { MoneyBar } from '../components/Money';
+import { Section } from '../components/Section';
 import { longDate, money } from '../domain/format';
 import { findTampered, withBalance } from '../domain/ledger';
 import { activeRequest, entriesOf, totalsOf } from '../state/select';
@@ -24,34 +25,33 @@ export function ProjectPage() {
   return (
     <>
       <TopBar title="รายละเอียดงานบุญ" back="/" />
-      <div className="cover short"><Art name={project.art} /></div>
-      <main className="page">
-        <h2 className="question">{project.title}</h2>
-        {(open || request) && (
-          <Section title="คุณทำอะไรได้บ้าง">
-            {open && <Link className="btn gold wide" to={`/project/${id}/donate`}>ร่วมบุญ</Link>}
-            {request && (
-              <>
-                <Link className="btn navy wide" to={`/request/${request.id}`}>{voting ? 'ดูและโหวตคำขอใช้เงิน' : 'ดูคำขอใช้เงิน'}</Link>
-                <p className="hint">มูลนิธิขอใช้เงิน {money(request.amount)} บาท {voting ? 'กำลังรอผลโหวต' : 'ดูว่าถึงขั้นไหนแล้ว'}</p>
-              </>
-            )}
+      <div className="cover tall"><Art name={project.art} /></div>
+      <main className="page sheet">
+        <div className="headline">
+          <h2 className="question">{project.title}</h2>
+          <p className="people"><Icon name="user" size={24} />{project.donorCount} คนร่วมบุญ</p>
+        </div>
+        <Section title="เงินของงานบุญนี้">
+          <div className="panel">
+            <MoneyBar {...t} />
+            <p className="hint">ต้องการทั้งหมด {money(project.goal)} บาท</p>
+          </div>
+        </Section>
+        {request && (
+          <Section title={voting ? 'มูลนิธิกำลังขอใช้เงิน' : 'การใช้เงินครั้งล่าสุด'}>
+            <div className="todo">
+              <p className="todohead"><span><Icon name="vote" size={30} /></span>{voting ? 'กำลังรอผลโหวต' : 'ดูว่าถึงขั้นไหนแล้ว'}</p>
+              <p><strong>{money(request.amount)} บาท</strong>เพื่อใช้กับ{request.purpose}</p>
+              <Link className="btn navy wide" to={`/request/${request.id}`}>{voting ? 'ดูและโหวตคำขอใช้เงิน' : 'ดูคำขอใช้เงิน'}</Link>
+            </div>
           </Section>
         )}
-        <Section title="สรุปเงินของงานบุญนี้">
-          <dl className="facts">
-            <Row label="ได้รับบริจาค" value={`${money(t.received)} บาท`} />
-            <Row label="ใช้ไปแล้ว" value={`${money(t.spent)} บาท`} />
-            <Row label="เหลืออยู่" value={`${money(t.balance)} บาท`} strong />
-            <Row label="คนร่วมบุญ" value={`${project.donorCount} คน`} />
-          </dl>
-        </Section>
         <Section title="รายการเงินเข้าและเงินออก" hint="รายการล่าสุดอยู่บนสุด">
           <ul className="moves">
             {rows.map((e) => (
               <li key={e.id} className={e.amount < 0 ? 'spent' : 'got'}>
-                <p className="move"><span className="tag"><Icon name={e.amount < 0 ? 'out' : 'in'} size={20} weight={2.6} />{e.amount < 0 ? 'เงินออก' : 'เงินเข้า'}</span><b>{money(Math.abs(e.amount))} บาท</b></p>
-                <p>{e.label}{e.kind === 'donation' ? ` (${e.detail})` : ''}</p>
+                <p className="move"><span className="tag"><i><Icon name={e.amount < 0 ? 'out' : 'in'} size={24} weight={2.4} /></i>{e.kind === 'refund' ? 'คืนเงิน' : e.amount < 0 ? 'เงินออก' : 'เงินเข้า'}</span><b>{e.amount < 0 ? '−' : '+'}{money(Math.abs(e.amount))} บาท</b></p>
+                <p>{e.label}{e.kind === 'payout' ? '' : ` (${e.detail})`}</p>
                 <p className="muted">วันที่ {longDate(e.at)}<br />หลังรายการนี้เหลือ {money(e.balance)} บาท</p>
                 {e.requestId && state.evidence.some((x) => x.requestId === e.requestId) && <Link className="btn vote wide" to={`/evidence/${e.requestId}`}>ดูใบเสร็จและรูป</Link>}
               </li>
@@ -67,8 +67,9 @@ export function ProjectPage() {
             {check === 'bad' && <p className="minus"><b>พบรายการที่ถูกแก้ไข โปรดแจ้งผู้ตรวจสอบ</b></p>}
           </div>
         </Section>
+        {open && <div className="dock"><Link className="btn gold wide" to={`/project/${id}/donate`}><Icon name="heart" size={28} />ร่วมบุญ</Link></div>}
       </main>
-      <TabBar />
+      {!open && <TabBar />}
     </>
   );
 }

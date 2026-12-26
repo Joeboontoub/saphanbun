@@ -8,9 +8,15 @@ export type Role = 'donor' | 'staff' | 'board' | 'auditor';
 
 export interface User {
   uid: Uid;
-  /** รูปแบบ 0812345678 */
+  /** รูปแบบ 0812345678 ใช้ติดต่ออย่างเดียว ไม่ได้ยืนยันด้วย OTP จึงห้ามใช้เปิดบัญชี */
   phone: string;
   name: string;
+  /** ไม่บังคับ ใช้ติดต่อเมื่อโทรไม่ติด */
+  email: string;
+  /** กุญแจบุญ ใช้เปิดบุญของตัวเองในเครื่องใหม่ ต้องไม่อยู่ในใบบุญที่แชร์ได้ */
+  key: string;
+  /** เก็บว่าแก้ช่องไหนเมื่อไร ไม่เก็บค่าเดิมซ้ำ */
+  edits: { at: string; fields: string[] }[];
   role: Role;
   /** เวลาที่ยินยอมให้เก็บชื่อและเบอร์ */
   acceptedAt: string;
@@ -44,6 +50,26 @@ export interface Donation {
   projectId: ProjectId;
   amount: Satang;
   at: string;
+  /** บัญชีธนาคารที่โอนมา แบบปิดเลข คืนเงินเข้าบัญชีนี้เท่านั้น */
+  payer: string;
+}
+
+export type RefundReason = 'wrong' | 'twice' | 'other';
+/** ลำดับ: กรรมการ 2 คนอนุมัติ → เจ้าหน้าที่โอนคืน → เสร็จ */
+export type RefundStatus = 'approving' | 'paying' | 'paid' | 'rejected' | 'cancelled';
+export interface Refund {
+  id: string;
+  donationId: string;
+  projectId: ProjectId;
+  uid: Uid;
+  amount: Satang;
+  reason: RefundReason;
+  /** คัดลอกจากการบริจาคเดิม ผู้ขอเปลี่ยนไม่ได้ */
+  payTo: string;
+  status: RefundStatus;
+  approvals: Uid[];
+  note: string;
+  at: string;
 }
 
 /** หนึ่งบรรทัดในสมุดบัญชี เงินเข้าเป็นบวก เงินออกเป็นลบ */
@@ -51,7 +77,7 @@ export interface LedgerEntry {
   id: string;
   projectId: ProjectId;
   at: string;
-  kind: 'donation' | 'payout';
+  kind: 'donation' | 'payout' | 'refund';
   label: string;
   detail: string;
   amount: Satang;
@@ -105,10 +131,11 @@ export interface Evidence {
   verifiedAt: string | null;
 }
 
-export type NoticeIcon = 'in' | 'out' | 'vote' | 'sign' | 'paper' | 'check' | 'flag';
+export type NoticeIcon = 'in' | 'out' | 'vote' | 'sign' | 'paper' | 'check' | 'flag' | 'user';
 export interface Notice {
   id: string;
-  projectId: ProjectId;
+  /** null คือเรื่องของบัญชี ไม่เกี่ยวกับงานบุญ */
+  projectId: ProjectId | null;
   /** ถ้ามี แปลว่าแจ้งเฉพาะคนนี้ */
   uid?: Uid;
   at: string;

@@ -70,7 +70,7 @@ export function VotePage() {
             ) : me ? (
               <p className="answer">{me.role === 'donor' ? 'ตอบได้เฉพาะคนที่ร่วมบุญก่อนเปิดโหวต' : 'บัญชีของมูลนิธิโหวตไม่ได้'}</p>
             ) : (
-              <><Link className="btn gold wide" to="/login" state={{ next: `/request/${id}` }}>เข้าสู่ระบบเพื่อโหวต</Link><p className="hint">ใช้เบอร์มือถือที่เคยร่วมบุญ</p></>
+              <><Link className="btn gold wide" to="/open" state={{ next: `/request/${id}` }}>เปิดบุญของฉันเพื่อโหวต</Link><p className="hint">โหวตได้เฉพาะคนที่ร่วมบุญก่อนเปิดโหวต</p></>
             )}
           </Section>
         )}

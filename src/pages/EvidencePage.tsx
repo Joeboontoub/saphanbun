@@ -46,7 +46,7 @@ export function EvidencePage() {
           </dl>
         </Section>
         <Section title="รูปและใบเสร็จ" hint="รุ่นทดลองยังไม่มีรูปจริง">
-          <div className="photos"><div>รูปก่อนทำ</div><div>รูปหลังทำ</div><div>ใบเสร็จ</div></div>
+          <div className="photos"><div><Icon name="photo" size={40} />รูปก่อนทำ</div><div><Icon name="photo" size={40} />รูปหลังทำ</div><div><Icon name="paper" size={40} />ใบเสร็จ</div></div>
         </Section>
         <Section title="ตรวจเมื่อไร">
           <dl className="facts">
@@ -58,7 +58,7 @@ export function EvidencePage() {
         <Section title="เห็นอะไรผิดปกติไหม">
           {sent && <p className="ok" role="status"><Icon name="check" weight={2.6} />รับเรื่องแล้ว ดูได้ในแจ้งเตือน</p>}
           {!me ? (
-            <Link className="btn vote wide" to="/login" state={{ next: `/evidence/${id}` }}>เข้าสู่ระบบเพื่อแจ้งเรื่อง</Link>
+            <Link className="btn vote wide" to="/open" state={{ next: `/evidence/${id}` }}>เปิดบุญของฉันเพื่อแจ้งเรื่อง</Link>
           ) : form ? (
             <form className="stack" onSubmit={submit}>
               <label htmlFor="why">พิมพ์บอกเราว่าพบอะไร</label>

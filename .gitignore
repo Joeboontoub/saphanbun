@@ -6,5 +6,4 @@ dist-android
 *.jks
 keystore-base64.txt
 .env*
-!.env.example
 *.log

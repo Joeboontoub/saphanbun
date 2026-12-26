@@ -12,7 +12,8 @@ export function totals(entries: LedgerEntry[]): Totals {
   let received = 0;
   let spent = 0;
   for (const e of entries) {
-    if (e.amount >= 0) received += e.amount;
+    // เงินที่คืนไม่ใช่เงินที่ใช้ไป จึงหักจากยอดรับ
+    if (e.amount >= 0 || e.kind === 'refund') received += e.amount;
     else spent -= e.amount;
   }
   return { received, spent, balance: received - spent };

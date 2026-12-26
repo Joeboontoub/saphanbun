@@ -16,6 +16,8 @@ const PATHS = {
   cross: <><path d="M6 6l12 12M18 6L6 18"></path></>,
   user: <><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7"></path></>,
   lock: <><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></>,
+  heart: <><path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15 12 20 12 20z"></path></>,
+  photo: <><path d="M4 6h16v13H4zM4 16l5-5 4 4 2-2 5 4"></path><circle cx="15.5" cy="9.5" r="1.2"></circle></>,
   flag: <><path d="M6 21V4h11l-2 4 2 4H6"></path></>,
 } satisfies Record<string, ReactNode>;
 

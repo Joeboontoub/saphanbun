@@ -5,10 +5,11 @@ import { RequireUser } from '../components/RequireUser';
 import { Row, Section } from '../components/Section';
 import * as flow from '../domain/flow';
 import { baht, money } from '../domain/format';
-import type { SpendRequest, User } from '../domain/types';
+import type { Refund, SpendRequest, User } from '../domain/types';
 import { tally } from '../domain/vote';
-import { tasksFor } from '../state/select';
+import { refundsFor, tasksFor } from '../state/select';
 import { useStore } from '../state/store';
+import { REASONS } from './RefundPage';
 
 export const ROLE_NAME = { donor: 'ผู้ร่วมบุญ', staff: 'เจ้าหน้าที่มูลนิธิ', board: 'กรรมการ', auditor: 'ผู้ตรวจสอบ' } as const;
 const DUTY = {
@@ -21,19 +22,22 @@ const DUTY = {
 export const TeamPage = () => <RequireUser only="team">{(me) => <Team me={me} />}</RequireUser>;
 
 function Team({ me }: { me: User }) {
-  const { state, auth } = useStore();
+  const { state } = useStore();
   const tasks = tasksFor(state, me);
+  const refunds = refundsFor(state, me);
   return (
     <>
       <main className="page">
         <h1 className="title">งานของฉัน</h1>
         <p className="answer"><b>{ROLE_NAME[me.role]}</b><br />{DUTY[me.role]}</p>
         <Section title="งานที่รอคุณ">
-          {tasks.length === 0 && <p className="answer">ไม่มีงานค้าง</p>}
+          {tasks.length + refunds.length === 0 && <p className="answer">ไม่มีงานค้าง</p>}
           {tasks.map((r) => <Task key={`${r.id}-${r.status}`} r={r} me={me} />)}
+          {refunds.map((x) => <RefundTask key={`${x.id}-${x.status}`} x={x} me={me} />)}
         </Section>
         {me.role === 'staff' && <NewRequestForm />}
-        {auth.demo && <DemoTools />}
+        <Link className="btn vote wide" to="/demo">สลับบทบาท</Link>
+        <DemoTools />
       </main>
       <TabBar />
     </>
@@ -114,6 +118,33 @@ function Task({ r, me }: { r: SpendRequest; me: User }) {
   );
 }
 
+function RefundTask({ x, me }: { x: Refund; me: User }) {
+  const { state } = useStore();
+  const { go, busy, problem } = useRun();
+  const p = state.projects.find((y) => y.id === x.projectId)!;
+  return (
+    <article className="card"><div className="cardbody">
+      <h3>คืนเงิน {money(x.amount)} บาท</h3>
+      <dl className="plain">
+        <Row label="งานบุญ" value={p.title} />
+        <Row label="เลขรายการเดิม" value={x.donationId} />
+        <Row label="เหตุผล" value={REASONS[x.reason]} />
+        <Row label="คืนเข้า" value={x.payTo} />
+      </dl>
+      {me.role === 'board' ? (
+        <>
+          <p>กรรมการอนุมัติแล้ว {x.approvals.length} จาก {flow.APPROVALS_NEEDED} คน</p>
+          <button className="btn gold wide" disabled={busy} onClick={() => void go((w, u, n) => flow.approveRefund(w, u, x.id, n))}>อนุมัติคืนเงิน</button>
+          <Reason label="เหตุผลที่คืนไม่ได้" action="ไม่คืนเงิน" onSend={(reason) => go((w, u, n) => flow.rejectRefund(w, u, { id: x.id, reason }, n))} />
+        </>
+      ) : (
+        <><p>โอนเข้าบัญชีเดิมข้างบนก่อน แล้วจึงกดปุ่มนี้</p><button className="btn gold wide" disabled={busy} onClick={() => void go((w, u, n) => flow.payRefund(w, u, x.id, n))}>บันทึกว่าโอนคืนแล้ว</button></>
+      )}
+      {problem}
+    </div></article>
+  );
+}
+
 function Reason({ label, action, onSend }: { label: string; action: string; onSend: (text: string) => Promise<boolean> }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
@@ -147,7 +178,7 @@ function NewRequestForm() {
     const b = p?.budget.find((x) => x.id === id);
     if (b && p) {
       setPurpose(b.name);
-      setAmount(String(Math.min(flow.budgetLeft(state, p, id), flow.balanceOf(state, p.id)) / 100));
+      setAmount(String(Math.min(flow.budgetLeft(state, p, id), flow.availableOf(state, p.id)) / 100));
     }
   };
   const value = baht(Number(amount.replaceAll(',', '')));
@@ -172,7 +203,7 @@ function NewRequestForm() {
           </select>
           {p && (
             <>
-              <p>เงินเหลืออยู่ <b>{money(flow.balanceOf(state, p.id))} บาท</b></p>
+              <p>เงินเหลืออยู่ <b>{money(flow.availableOf(state, p.id))} บาท</b></p>
               <label htmlFor="rq-i">ใช้กับรายการไหนในแผน</label>
               <select id="rq-i" className="field" value={item} onChange={(e) => pick(e.target.value)}>
                 <option value="">เลือกรายการ</option>

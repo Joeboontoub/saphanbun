@@ -2,14 +2,14 @@ import { baht } from '../domain/format';
 import type { World } from '../domain/flow';
 import type { LedgerEntry, Role, SpendRequest, User } from '../domain/types';
 
-export const DEMO_USERS: { phone: string; name: string; role: Role; label: string }[] = [
-  { phone: '0800000001', name: 'สมศรี', role: 'donor', label: 'ผู้ร่วมบุญ' },
-  { phone: '0800000002', name: 'วิชัย', role: 'staff', label: 'เจ้าหน้าที่มูลนิธิ' },
-  { phone: '0800000003', name: 'มาลี', role: 'board', label: 'กรรมการ คนที่ 1' },
-  { phone: '0800000004', name: 'ประเสริฐ', role: 'board', label: 'กรรมการ คนที่ 2' },
-  { phone: '0800000005', name: 'อรุณ', role: 'auditor', label: 'ผู้ตรวจสอบ' },
+export const DEMO_USERS: { phone: string; name: string; role: Role; label: string; duty: string }[] = [
+  { phone: '0800000001', name: 'สมศรี', role: 'donor', label: 'ผู้ร่วมบุญ', duty: 'ร่วมบุญ โหวต ดูใบเสร็จ และขอเงินคืน' },
+  { phone: '0800000002', name: 'วิชัย', role: 'staff', label: 'เจ้าหน้าที่มูลนิธิ', duty: 'ขอใช้เงิน โอนเงิน และส่งใบเสร็จ' },
+  { phone: '0800000003', name: 'มาลี', role: 'board', label: 'กรรมการ คนที่ 1', duty: 'อนุมัติการใช้เงินและการคืนเงิน' },
+  { phone: '0800000004', name: 'ประเสริฐ', role: 'board', label: 'กรรมการ คนที่ 2', duty: 'ต้องอนุมัติครบ 2 คน เงินจึงออกได้' },
+  { phone: '0800000005', name: 'อรุณ', role: 'auditor', label: 'ผู้ตรวจสอบ', duty: 'เทียบใบเสร็จกับเงินที่โอน' },
 ];
-const uidOf = (phone: string): string => `demo-${phone}`;
+export const uidOf = (phone: string): string => `demo-${phone}`;
 const DONOR = uidOf('0800000001');
 const STAFF = uidOf('0800000002');
 const BOARD = [uidOf('0800000003'), uidOf('0800000004')];
@@ -32,12 +32,13 @@ export function seed(now: Date): World {
   const req = (r: Omit<SpendRequest, 'inPlan' | 'createdBy' | 'eligibleUids' | 'planUids' | 'votes' | 'approvals' | 'note'>): SpendRequest => ({
     ...r, inPlan: true, createdBy: STAFF, eligibleUids: r.projectId === 'water' ? [DONOR] : [], planUids: [], votes: {}, approvals: r.status === 'done' ? BOARD : [], note: '',
   });
-  const users: User[] = DEMO_USERS.map(({ phone, name, role }) => ({ uid: uidOf(phone), phone, name, role, acceptedAt: at(-90) }));
+  const users: User[] = DEMO_USERS.map(({ phone, name, role }) => ({ uid: uidOf(phone), phone, name, role, email: '', key: `DEMQ${phone.slice(-1).repeat(8)}`.replaceAll('1', '7'), edits: [], acceptedAt: at(-90) }));
 
   return {
     users,
     reports: [],
-    donations: [{ id: 'D-0148', uid: DONOR, projectId: 'water', amount: baht(100), at: at(-16, 18) }],
+    refunds: [],
+    donations: [{ id: 'D-0148', uid: DONOR, projectId: 'water', amount: baht(100), at: at(-16, 18), payer: 'ธนาคารตัวอย่าง ลงท้าย 4417' }],
     consent: { [DONOR]: { water: 'self' } },
     projects: [
       {
